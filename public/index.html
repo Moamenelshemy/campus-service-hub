@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusFix – Campus Service Request Hub</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#/">
+        <span class="brand-mark" aria-hidden="true">CF</span>
+        <span>CampusFix</span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav-links">
+          <li><a href="#/" data-nav="list">Requests</a></li>
+          <li><a href="#/new" data-nav="new">Report a problem</a></li>
+        </ul>
+      </nav>
+      <div class="user-area" id="user-area"></div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div id="flash" class="flash" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <main id="main" class="wrap" tabindex="-1">
+
+    <!-- J1: browse / search / filter -->
+    <section id="view-list" class="view" aria-labelledby="list-heading" hidden>
+      <div class="view-head">
+        <div>
+          <h1 id="list-heading">Service requests</h1>
+          <p class="lede">Check whether a problem is already reported before you submit a new one.</p>
+        </div>
+        <a class="btn btn-primary" href="#/new">Report a problem</a>
+      </div>
+
+      <form id="filters" class="filters" role="search" aria-label="Filter requests">
+        <div class="field field-search">
+          <label for="f-q">Search</label>
+          <input id="f-q" name="q" type="search" placeholder="e.g. projector, A-204" maxlength="100" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="f-status">Status</label>
+          <select id="f-status" name="status"><option value="">All statuses</option></select>
+        </div>
+        <div class="field">
+          <label for="f-category">Category</label>
+          <select id="f-category" name="category"><option value="">All categories</option></select>
+        </div>
+        <div class="field">
+          <label for="f-building">Building</label>
+          <select id="f-building" name="building"><option value="">All buildings</option></select>
+        </div>
+        <div class="field field-actions">
+          <button type="reset" class="btn btn-ghost">Clear</button>
+        </div>
+      </form>
+
+      <p id="result-count" class="result-count" aria-live="polite"></p>
+
+      <table class="requests-table" id="requests-table">
+        <caption class="visually-hidden">Service requests matching the current filters</caption>
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Title</th>
+            <th scope="col">Category</th>
+            <th scope="col">Building</th>
+            <th scope="col">Status</th>
+            <th scope="col">Reported</th>
+          </tr>
+        </thead>
+        <tbody id="requests-body"></tbody>
+      </table>
+      <div id="empty-state" class="empty-state" hidden>
+        <h2>No matching requests</h2>
+        <p>Nothing matches your search and filters. Try clearing them, or report the problem.</p>
+      </div>
+    </section>
+
+    <!-- Request detail + J3 staff update -->
+    <section id="view-detail" class="view" aria-labelledby="detail-title" hidden>
+      <p><a href="#/" class="back-link">&larr; All requests</a></p>
+      <article id="detail" class="detail card"></article>
+
+      <div id="staff-panel" class="card staff-panel" hidden>
+        <h2>Update status</h2>
+        <form id="status-form" novalidate>
+          <p class="hint" id="status-hint"></p>
+          <div class="field" id="note-field">
+            <label for="s-note">Resolution note <span class="req" id="note-req">(required to resolve)</span></label>
+            <textarea id="s-note" name="note" rows="3" maxlength="1000" aria-describedby="s-note-error"></textarea>
+            <p class="field-error" id="s-note-error"></p>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="status-submit"></button>
+            <button type="button" class="btn btn-danger" id="delete-btn">Delete request</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- J2: create -->
+    <section id="view-new" class="view" aria-labelledby="new-heading" hidden>
+      <h1 id="new-heading">Report a problem</h1>
+      <p class="lede">All fields are required. Staff will see your request straight away.</p>
+
+      <p id="new-signin" class="notice" hidden>You need to <a href="#/login">sign in</a> before you can submit a request.</p>
+
+      <form id="new-form" class="card form" novalidate>
+        <div id="form-summary" class="error-summary" role="alert" tabindex="-1" hidden></div>
+        <div class="field">
+          <label for="n-title">Title</label>
+          <input id="n-title" name="title" type="text" required minlength="5" maxlength="100" aria-describedby="n-title-hint n-title-error">
+          <p class="hint" id="n-title-hint">5–100 characters. Say what is broken, e.g. “Projector not turning on”.</p>
+          <p class="field-error" id="n-title-error"></p>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="n-category">Category</label>
+            <select id="n-category" name="category" required aria-describedby="n-category-error"><option value="">Choose…</option></select>
+            <p class="field-error" id="n-category-error"></p>
+          </div>
+          <div class="field">
+            <label for="n-priority">Priority</label>
+            <select id="n-priority" name="priority" required aria-describedby="n-priority-error"><option value="">Choose…</option></select>
+            <p class="field-error" id="n-priority-error"></p>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="n-building">Building</label>
+            <select id="n-building" name="building" required aria-describedby="n-building-error"><option value="">Choose…</option></select>
+            <p class="field-error" id="n-building-error"></p>
+          </div>
+          <div class="field">
+            <label for="n-room">Room or area</label>
+            <input id="n-room" name="room" type="text" required maxlength="20" placeholder="e.g. A-204" aria-describedby="n-room-error">
+            <p class="field-error" id="n-room-error"></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="n-description">Description</label>
+          <textarea id="n-description" name="description" rows="5" required minlength="10" maxlength="1000" aria-describedby="n-description-hint n-description-error"></textarea>
+          <p class="hint" id="n-description-hint"><span id="desc-count">0</span>/1000 characters (minimum 10).</p>
+          <p class="field-error" id="n-description-error"></p>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Submit request</button>
+          <a href="#/" class="btn btn-ghost">Cancel</a>
+        </div>
+      </form>
+    </section>
+
+    <!-- Demo sign-in -->
+    <section id="view-login" class="view" aria-labelledby="login-heading" hidden>
+      <div class="card login-card">
+        <h1 id="login-heading">Sign in</h1>
+        <form id="login-form" novalidate>
+          <div id="login-error" class="error-summary" role="alert" hidden></div>
+          <div class="field">
+            <label for="l-email">Email</label>
+            <input id="l-email" name="email" type="email" autocomplete="username" required>
+          </div>
+          <div class="field">
+            <label for="l-password">Password</label>
+            <input id="l-password" name="password" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Sign in</button>
+          </div>
+        </form>
+        <div class="demo-accounts">
+          <h2>Demo accounts</h2>
+          <p>University SSO is out of scope, so use one of these:</p>
+          <ul>
+            <li><button type="button" class="link-btn" data-demo="student">Student</button> – student@campus.test / student123</li>
+            <li><button type="button" class="link-btn" data-demo="staff">Staff</button> – staff@campus.test / staff123</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-notfound" class="view" hidden>
+      <h1>Page not found</h1>
+      <p><a href="#/">Back to all requests</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">CampusFix · CSE362c / CSE5531 · Fall 2026</div>
+  </footer>
+</body>
+</html>

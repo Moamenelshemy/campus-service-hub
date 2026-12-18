@@ -1,0 +1,29 @@
+{
+  "name": "campusfix",
+  "version": "1.0.0",
+  "description": "Campus Service Request Hub (CampusFix) - maintenance and facilities requests",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node scripts/seed.js",
+    "db": "node scripts/db-query.js",
+    "test": "node --test \"tests/unit/*.test.js\" \"tests/api/*.test.js\"",
+    "test:e2e": "playwright test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
